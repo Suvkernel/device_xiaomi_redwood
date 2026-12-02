@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "datetime": 1796220184,
+    "files": [
+      {
+        "filename": "PixelOS_redwood-17.0-20261202-1404.zip",
+        "os_patch_level": "2026-11-01",
+        "os_sdk_level": 37,
+        "sha256": "eb0c1d6a38dbe93e59ecf6e363bea5cec0d8220cd6cf5f31bd3235af1aa77327",
+        "size": 2830005166,
+        "url": "https://downloads.sourceforge.net/project/builds-by-suvojeet/PixelOS/redwood-6.18/20261202-1404/PixelOS_redwood-17.0-20261202-1404.zip",
+        "ota_property_files": "payload_metadata.bin:4270:188000,payload.bin:4270:2829996395,payload_properties.txt:2830000723:156,apex_info.pb:2021:1448,care_map.pb:3516:707,metadata:69:679,metadata.pb:816:1157                        "
+      }
+    ],
+    "type": "ci",
+    "version": "17.0"
+  }
+]
