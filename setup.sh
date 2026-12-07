@@ -1,54 +1,94 @@
 #!/bin/bash
 #
-# Set up redwood with the 6.18 kernel in an Android 17 ROM tree.
+# Set up redwood with the 6.18 kernel in an Evolution X (cnb) tree.
 #
-# Run it from the root of a synced ROM tree:
-#   ~/redwood-pixelos-setup/setup.sh
+# Run it from the root of a synced Evolution X tree:
+#   ~/redwood-evox-setup/setup.sh
 #
-# It adds the redwood local manifest, syncs the redwood repos and checks that
-# the device tree, the 6.18 kernel prebuilt, the vendor blobs, Dolby and the
-# MIUI camera are in place. The release keys go to vendor/lineage-priv/keys,
-# where the build signs with them. A path the ROM's own manifest already has is
-# left to the ROM, except hardware/dolby: that one is always ours.
+# It clones the device tree, the 6.18 kernel prebuilt, the vendor blobs,
+# Dolby, the compat shims, hardware/xiaomi and the MIUI camera, and the
+# release keys. A repo that is already there is left as it is (set UPDATE=1
+# to pull it instead). Then it checks that everything is in place.
 
 set -euo pipefail
-
-HERE=$(cd "$(dirname "$0")" && pwd)
-LOCAL=.repo/local_manifests/redwood.xml
 
 die() { echo "setup: $*" >&2; exit 1; }
 
 [ -d .repo ] && [ -f build/envsetup.sh ] ||
-    die "run this from the root of a synced ROM tree"
+    die "run this from the root of a synced Evolution X tree"
+[ -f vendor/lineage/config/evolution.mk ] ||
+    die "vendor/lineage isn't Evolution X (no config/evolution.mk)"
 
-echo "==> Adding the redwood local manifest"
-mkdir -p .repo/local_manifests
-cp "$HERE/redwood.xml" "$LOCAL"
+GH=https://github.com
+# path  repo  branch  depth (0 = full history)
+REPOS="
+device/xiaomi/redwood             Suvkernel/device_xiaomi_redwood                    evox                   0
+device/xiaomi/redwood-kernel-6.18 Suvkernel/device_xiaomi_redwood-kernel-6.18        main                   1
+vendor/xiaomi/redwood             suvojeet-sengupta/vendor_xiaomi_redwood_pixelos    seventeen              1
+vendor/xiaomi/redwood-miuicamera  genie1997/redwood_miuicamera                       seventeen              1
+hardware/xiaomi                   LineageOS/android_hardware_xiaomi                  lineage-24.0           1
+hardware/dolby                    suvojeet-sengupta/hardware_dolby                   moto/dolby-dolbyvision 1
+hardware/redwood-compat           suvojeet-sengupta/android_hardware_redwood_compat  seventeen              1
+"
 
-rom_name() {
-    { grep -rhs "path=\"$1\"" .repo/manifests/ || true; } |
-        grep -o 'name="[^"]*"' | head -n 1 | cut -d'"' -f2 || true
+clone() { # path repo branch depth
+    local path=$1 repo=$2 branch=$3 depth=$4
+    if [ -e "$path" ]; then
+        local url
+        url=$(git -C "$path" remote get-url origin 2>/dev/null || true)
+        case "$url" in
+        *"$repo" | *"$repo.git") ;;
+        *) echo "    note: $path is there but comes from ${url:-somewhere else}, not $repo" ;;
+        esac
+        if [ "${UPDATE:-0}" = 1 ] && [ -d "$path/.git" ]; then
+            git -C "$path" pull -q --ff-only origin "$branch" ||
+                echo "    note: couldn't update $path, using it as it is"
+            echo "    $path: updated"
+        else
+            echo "    $path: already there, skipped"
+        fi
+        return
+    fi
+    local args=(-q -b "$branch")
+    [ "$depth" != 0 ] && args+=(--depth "$depth")
+    git clone "${args[@]}" "$GH/$repo" "$path" || die "couldn't clone $repo ($branch) into $path"
+    echo "    $path: cloned $repo ($branch)"
 }
 
-for path in $(grep -oE 'path="[^"]+"' "$LOCAL" | cut -d'"' -f2); do
-    name=$(rom_name "$path")
-    [ -n "$name" ] || continue
-    if [ "$path" = hardware/dolby ]; then
-        sed -i "s|^</manifest>|  <remove-project name=\"$name\" />\n</manifest>|" "$LOCAL"
-        echo "    hardware/dolby: replacing the ROM's $name with ours"
-    else
-        sed -i "\|path=\"$path\"|d" "$LOCAL"
-        echo "    $path comes from the ROM's manifest"
-    fi
-done
+echo "==> Cloning the redwood repos"
+while read -r path repo branch depth; do
+    [ -n "$path" ] || continue
+    clone "$path" "$repo" "$branch" "$depth"
+done <<< "$REPOS"
 
-echo "==> Syncing the redwood repos"
-paths=$(grep -oE 'path="[^"]+"' "$LOCAL" | cut -d'"' -f2)
-# shellcheck disable=SC2086
-repo sync -c --no-tags --force-sync -j"$(nproc --all)" $paths
+echo "==> Setting up the release keys"
+# keys.mk in the keys repo points at vendor/lineage-priv/keys, so the keys
+# live there. Evolution X includes vendor/evolution-priv/keys/keys.mk, which
+# only forwards to them (no second copy, so soong sees no duplicate modules).
+KEYS=vendor/lineage-priv/keys
+if [ -e "$KEYS" ]; then
+    echo "    $KEYS: already there, skipped"
+    [ "${UPDATE:-0}" = 1 ] && [ -d "$KEYS/.git" ] &&
+        { git -C "$KEYS" pull -q --ff-only || echo "    note: couldn't update $KEYS"; }
+else
+    git clone -q "${KEYS_REPO:-$GH/suvojeet-sengupta/keys}" "$KEYS" ||
+        die "couldn't clone the keys into $KEYS; set KEYS_REPO or clone them there by hand"
+    echo "    $KEYS: cloned"
+fi
+[ -f "$KEYS/keys.mk" ] && [ -f "$KEYS/releasekey.pk8" ] ||
+    die "$KEYS has no keys.mk or releasekey"
+mkdir -p vendor/evolution-priv/keys
+cat > vendor/evolution-priv/keys/keys.mk <<'MK'
+# Written by redwood-evox-setup: the keys are in vendor/lineage-priv/keys
+include vendor/lineage-priv/keys/keys.mk
+MK
+echo "    builds sign with $KEYS/releasekey"
 
+echo "==> Checking"
 grep -q "redwood-kernel-6.18" device/xiaomi/redwood/BoardConfig.mk ||
-    die "device/xiaomi/redwood isn't the 6.18 device tree; check $LOCAL"
+    die "device/xiaomi/redwood isn't the 6.18 device tree"
+[ -f device/xiaomi/redwood/evolution.dependencies ] ||
+    die "device/xiaomi/redwood isn't the evox branch (no evolution.dependencies)"
 [ -f device/xiaomi/redwood-kernel-6.18/Image ] ||
     die "no 6.18 kernel in device/xiaomi/redwood-kernel-6.18"
 [ -f vendor/xiaomi/redwood/redwood-vendor.mk ] || die "no vendor blobs in vendor/xiaomi/redwood"
@@ -57,20 +97,6 @@ grep -q "redwood-kernel-6.18" device/xiaomi/redwood/BoardConfig.mk ||
 [ -f vendor/xiaomi/redwood-miuicamera/device.mk ] ||
     echo "    note: no MIUI camera in vendor/xiaomi/redwood-miuicamera, building without it"
 
-echo "==> Setting up the release keys"
-KEYS=vendor/lineage-priv/keys
-if [ ! -d "$KEYS/.git" ]; then
-    # a private repo: git needs credentials for it (gh auth setup-git, or a
-    # credential helper)
-    git clone -q "${KEYS_REPO:-https://github.com/suvojeet-sengupta/keys}" "$KEYS" ||
-        die "couldn't clone the keys into $KEYS; set KEYS_REPO or clone them there by hand"
-else
-    git -C "$KEYS" pull -q --ff-only || echo "    note: couldn't update $KEYS, using it as it is"
-fi
-[ -f "$KEYS/keys.mk" ] && [ -f "$KEYS/releasekey.pk8" ] ||
-    die "$KEYS has no keys.mk or releasekey"
-echo "    builds sign with $KEYS/releasekey"
-
 echo "    kernel $(sed -n 's/^release=//p' device/xiaomi/redwood-kernel-6.18/build-info.txt)"
 echo
-echo "Now build with: $HERE/build.sh"
+echo "Now build with: $(cd "$(dirname "$0")" && pwd)/build.sh -i"

@@ -1,16 +1,16 @@
 #!/bin/bash
 #
-# Build PixelOS for redwood with the 6.18 kernel.
+# Build Evolution X for redwood with the 6.18 kernel.
 #
-# Run it from the root of the PixelOS tree, after setup.sh:
-#   ~/redwood-pixelos-setup/build.sh [-i] [userdebug|user|eng]
+# Run it from the root of the Evolution X tree, after setup.sh:
+#   ~/redwood-evox-setup/build.sh [-i] [userdebug|user|eng]
 #
 # -i runs an installclean first: use it for every build you publish, since an
 # incremental build keeps the old build date. The build type defaults to
 # userdebug. Set RELEASE for another release config (default cp2a).
 #
 # The build signs itself with the release keys in vendor/lineage-priv/keys
-# (setup.sh clones them): every APK and APEX, the OTA package and the images
+# (setup.sh clones them, and points vendor/evolution-priv/keys at them): every APK and APEX, the OTA package and the images
 # come out signed, with no re-signing step afterwards. Without the keys the
 # build stops.
 #
@@ -34,6 +34,7 @@ done
 [ -f build/envsetup.sh ] || die "run this from the root of the ROM tree"
 grep -q "redwood-kernel-6.18" device/xiaomi/redwood/BoardConfig.mk ||
     die "device/xiaomi/redwood isn't the 6.18 device tree, run setup.sh first"
+[ -f vendor/evolution-priv/keys/keys.mk ] || die "no vendor/evolution-priv/keys/keys.mk, run setup.sh first"
 [ -f device/xiaomi/redwood-kernel-6.18/Image ] || die "no 6.18 kernel prebuilt, run setup.sh first"
 
 keys=vendor/lineage-priv/keys
@@ -43,10 +44,11 @@ for f in keys.mk releasekey.pk8 releasekey.x509.pem platform.pk8 testkey.x509.pe
 done
 
 out=out/target/product/redwood
-tf=$out/obj/PACKAGING/target_files_intermediates/custom_redwood-target_files.zip
+tfdir=$out/obj/PACKAGING/target_files_intermediates
+tf=$out/redwood-target_files.zip
 
 source build/envsetup.sh
-lunch "custom_redwood-${RELEASE:-cp2a}-$variant"
+lunch "lineage_redwood-${RELEASE:-cp2a}-$variant"
 
 cert=$(get_build_var DEFAULT_SYSTEM_DEV_CERTIFICATE)
 [ "$cert" = "$keys/releasekey" ] ||
@@ -54,12 +56,15 @@ cert=$(get_build_var DEFAULT_SYSTEM_DEV_CERTIFICATE)
 
 [ -n "$clean" ] && m installclean
 rm -f "$tf"
-# pixelos builds the OTA zip, the target files zip is for the fastboot zip
-m pixelos target-files-package
+# m evolution deletes the target files intermediates after it packs the OTA
+# zip, so build them first and keep a copy for the fastboot zip
+m target-files-package
+cp "$(ls -t "$tfdir"/lineage_redwood-target_files*.zip | head -n 1)" "$tf" ||
+    die "no target files in $tfdir, the build failed"
+m evolution
 
-zip=$(ls -t "$out"/PixelOS_*.zip 2>/dev/null | head -n 1 || true)
-[ -n "$zip" ] || die "no PixelOS zip in $out, the build failed"
-[ -f "$tf" ] || die "no target files in $tf, the build failed"
+zip=$(ls -t "$out"/EvolutionX-*.zip 2>/dev/null | head -n 1 || true)
+[ -n "$zip" ] || die "no EvolutionX zip in $out, the build failed"
 name=$(basename "$zip" .zip)
 
 # the release key must be the one the OTA carries
