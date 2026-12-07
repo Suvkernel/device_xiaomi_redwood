@@ -6,7 +6,7 @@ with the 6.18 kernel prebuilt.
 | Path | Repo |
 | --- | --- |
 | device/xiaomi/redwood | [suvojeet-sengupta/device_xiaomi_redwood](https://github.com/suvojeet-sengupta/device_xiaomi_redwood) `seventeen` |
-| device/xiaomi/redwood-kernel-6.18 | [suvojeet-sengupta/device_xiaomi_redwood-kernel-6.18](https://github.com/suvojeet-sengupta/device_xiaomi_redwood-kernel-6.18) `main` |
+| device/xiaomi/redwood-kernel-6.18 | [Suvkernel/device_xiaomi_redwood-kernel-6.18](https://github.com/Suvkernel/device_xiaomi_redwood-kernel-6.18) `main` |
 | vendor/xiaomi/redwood | [suvojeet-sengupta/vendor_xiaomi_redwood_pixelos](https://github.com/suvojeet-sengupta/vendor_xiaomi_redwood_pixelos) `seventeen` |
 | vendor/xiaomi/redwood-miuicamera | [genie1997/redwood_miuicamera](https://github.com/genie1997/redwood_miuicamera) `seventeen` |
 | hardware/dolby | [suvojeet-sengupta/hardware_dolby](https://github.com/suvojeet-sengupta/hardware_dolby) `moto/dolby-dolbyvision` |
