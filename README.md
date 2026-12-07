@@ -39,7 +39,11 @@ The build signs itself with the release keys. `setup.sh` clones the
 [keys](https://github.com/suvojeet-sengupta/keys) repo to
 `vendor/lineage-priv/keys` (set `KEYS_REPO` for another one), since its
 `keys.mk` uses that path, and writes `vendor/evolution-priv/keys/keys.mk`,
-which Evolution X includes, to forward to it. Every APK and APEX, the OTA
+which Evolution X includes, to forward to it. Nothing else may sit in
+`vendor/evolution-priv/keys`: a second copy of the keys (or a symlink) makes
+soong fail with `module ... already defined`. `setup.sh` removes a symlink,
+moves a second copy of the same keys to `~/redwood-keys-backup/`, and stops
+if the keys there differ. Every APK and APEX, the OTA
 package and the images come out signed and tagged `release-keys`, with no
 re-signing afterwards. `build.sh` stops if the keys are missing or the build
 would sign with anything else, checks that the finished zip carries

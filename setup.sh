@@ -66,6 +66,41 @@ echo "==> Setting up the release keys"
 # live there. Evolution X includes vendor/evolution-priv/keys/keys.mk, which
 # only forwards to them (no second copy, so soong sees no duplicate modules).
 KEYS=vendor/lineage-priv/keys
+EVO_KEYS=vendor/evolution-priv/keys
+STUB="# Written by redwood-evox-setup: the keys are in $KEYS"
+
+cert_of() { sed -n '/BEGIN/,/END/p' "$1/releasekey.x509.pem" 2>/dev/null | sha256sum | cut -d' ' -f1; }
+
+# A symlink there would make soong read the keys twice, and the stub below
+# would land in the real keys.mk
+if [ -L "$EVO_KEYS" ]; then
+    rm "$EVO_KEYS"
+    echo "    $EVO_KEYS: was a symlink, removed"
+fi
+# an earlier run may already have written the stub through such a symlink
+if [ -f "$KEYS/keys.mk" ] && grep -qF "$STUB" "$KEYS/keys.mk"; then
+    git -C "$KEYS" checkout -q -- keys.mk ||
+        die "$KEYS/keys.mk was overwritten and can't be restored; clone the keys again"
+    echo "    $KEYS/keys.mk: restored"
+fi
+
+# A full copy of the keys in $EVO_KEYS clashes with $KEYS in soong
+# (module ... already defined), so only keys.mk may stay there
+if [ -d "$EVO_KEYS" ] && [ -n "$(ls -A "$EVO_KEYS" | grep -vx keys.mk)" ]; then
+    if [ ! -e "$KEYS" ] && [ -f "$EVO_KEYS/releasekey.pk8" ]; then
+        mkdir -p "$(dirname "$KEYS")"
+        mv "$EVO_KEYS" "$KEYS"
+        echo "    $EVO_KEYS: moved to $KEYS"
+    elif [ -f "$EVO_KEYS/releasekey.x509.pem" ] && [ "$(cert_of "$EVO_KEYS")" = "$(cert_of "$KEYS")" ]; then
+        backup=$HOME/redwood-keys-backup/evolution-priv-$(date +%Y%m%d-%H%M%S)
+        mkdir -p "$(dirname "$backup")"
+        mv "$EVO_KEYS" "$backup"
+        echo "    $EVO_KEYS: second copy of the same keys, moved out of the tree to $backup"
+    else
+        die "$EVO_KEYS holds other files or other keys than $KEYS; keep one set and run again"
+    fi
+fi
+
 if [ -e "$KEYS" ]; then
     echo "    $KEYS: already there, skipped"
     [ "${UPDATE:-0}" = 1 ] && [ -d "$KEYS/.git" ] &&
@@ -77,11 +112,8 @@ else
 fi
 [ -f "$KEYS/keys.mk" ] && [ -f "$KEYS/releasekey.pk8" ] ||
     die "$KEYS has no keys.mk or releasekey"
-mkdir -p vendor/evolution-priv/keys
-cat > vendor/evolution-priv/keys/keys.mk <<'MK'
-# Written by redwood-evox-setup: the keys are in vendor/lineage-priv/keys
-include vendor/lineage-priv/keys/keys.mk
-MK
+mkdir -p "$EVO_KEYS"
+printf '%s\ninclude %s/keys.mk\n' "$STUB" "$KEYS" > "$EVO_KEYS/keys.mk"
 echo "    builds sign with $KEYS/releasekey"
 
 echo "==> Checking"
