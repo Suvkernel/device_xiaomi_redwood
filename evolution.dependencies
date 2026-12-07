@@ -1,0 +1,38 @@
+[
+  {
+    "remote": "github-non-los",
+    "repository": "Suvkernel/device_xiaomi_redwood-kernel-6.18",
+    "target_path": "device/xiaomi/redwood-kernel-6.18",
+    "branch": "main"
+  },
+  {
+    "remote": "github-non-los",
+    "repository": "suvojeet-sengupta/vendor_xiaomi_redwood_pixelos",
+    "target_path": "vendor/xiaomi/redwood",
+    "branch": "seventeen"
+  },
+  {
+    "remote": "github-non-los",
+    "repository": "genie1997/redwood_miuicamera",
+    "target_path": "vendor/xiaomi/redwood-miuicamera",
+    "branch": "seventeen"
+  },
+  {
+    "remote": "github-non-los",
+    "repository": "LineageOS/android_hardware_xiaomi",
+    "target_path": "hardware/xiaomi",
+    "branch": "lineage-24.0"
+  },
+  {
+    "remote": "github-non-los",
+    "repository": "suvojeet-sengupta/hardware_dolby",
+    "target_path": "hardware/dolby",
+    "branch": "moto/dolby-dolbyvision"
+  },
+  {
+    "remote": "github-non-los",
+    "repository": "suvojeet-sengupta/android_hardware_redwood_compat",
+    "target_path": "hardware/redwood-compat",
+    "branch": "seventeen"
+  }
+]

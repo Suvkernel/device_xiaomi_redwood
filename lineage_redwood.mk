@@ -14,7 +14,7 @@ endif
 # Inherit from redwood device
 $(call inherit-product, device/xiaomi/redwood/device.mk)
 
-# Inherit some common Lineage stuff.
+# Inherit some common Evolution X stuff
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
 PRODUCT_BRAND := POCO
@@ -37,3 +37,26 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
 # Flags
 TARGET_INCLUDES_OEM_App := true
 TARGET_INCLUDES_DolbyVision := true
+
+# Evolution X
+# Official builds need vendor/evolution-priv keys; ours are Unofficial.
+# The maintainer shown in the Updater comes from the OTA json, not from here.
+EVO_BUILD_TYPE := Unofficial
+
+# Full Google apps, with the Pixel SystemUI and Settings
+WITH_GMS := true
+TARGET_USES_MINI_GAPPS := false
+TARGET_USES_PICO_GAPPS := false
+
+# Side mounted fingerprint, no Quick Tap sensors
+TARGET_HAS_UDFPS := false
+TARGET_SUPPORTS_QUICK_TAP := false
+
+# Software face unlock (no face HAL on redwood)
+TARGET_FACE_UNLOCK_SUPPORTED := true
+
+# Blur stays on, the props in vendor.prop already expect it
+TARGET_ENABLE_BLUR := true
+
+# Some packages the tree lists (vendor blobs, Dolby) are not in every build
+TARGET_DISABLE_EPPE := true
