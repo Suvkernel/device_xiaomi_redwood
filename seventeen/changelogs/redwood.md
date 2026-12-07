@@ -1,92 +1,77 @@
 # PixelOS 17 for redwood (POCO X5 Pro 5G)
 
-Changes since 20261129-2046
+Changes since 20261202-1404
 
-## Dolby
+## 5G and calls
+- Network & internet > 5G standalone (SA): a switch for each SIM. Airtel's
+  carrier settings keep SA off, so an Airtel SIM stayed on LTE even where
+  Airtel runs SA cells. Jio already had SA on.
+- Turning SA on also turns on NR voice (VoNR). Before, IMS registered over
+  NR on Airtel but every call failed.
+- For an Airtel SIM, turning SA on also writes the IMS settings Airtel's
+  modem config lacks (taken from the Moto Edge 70 Fusion), so IMS
+  registers on NR and calls go over VoNR. The modem reads them when it
+  starts, so the page asks for a restart.
+- On a carrier whose calls only work over LTE, calls fail while the SIM
+  is on SA; the page says so.
 
-- Motorola Dolby app updated to 07.03.017.
-- Speaker tuning taken from the Motorola Edge 70 Fusion, with redwood's
-  speaker fixes kept.
-- Every mode now sounds different on the speakers: Smart audio (centred
-  vocals, gentle V-shaped EQ), Film (widest stage, dialogue enhancer),
-  Music (punchy bass, sparkle above 5 kHz), Game (footsteps and cues),
-  Podcast (speech forward, rumble cut) and Custom.
-- All modes can be chosen on the loudspeaker; Music, Film, Game and
-  Podcast were greyed out.
-- More controls inside the app's own edit screen of each mode: dialogue
-  enhancer, bass boost, a 20-band equalizer and presets you can save,
-  apply and delete. Smart audio has an edit page too, with virtual
-  surround and the volume leveler as well.
+## Camera
+- MIUI camera: no longer crashes on open on a permissive build (the
+  algoup library tried an engine redwood doesn't have).
 
-## Speakers
-
-- Real stereo: the left channel plays from the top speaker and the right
-  one from the bottom. Both used to play the left channel.
-- Dolby no longer mixes the speakers down to mono in portrait.
-
-## Fixes
-
-- Calls: the other person's voice no longer cuts out or stops after the
-  screen has been off for a while.
-- Saved settings: some root modules left the file that stores system
-  settings in a state the system refuses to read, so switches such as
-  Force fast charging went back to default after a reboot. The file is
-  put right at boot and shutdown.
-- Keyboard navigation bar switched off (Settings > System > Gestures):
-  taps on the lower half of backspace switched the keyboard language
-  instead of erasing.
-
-## Battery and smoothness
-
-- App launches no longer raise the CPU floors at all. Each cluster starts
-  from its idle clock and goes up only when the launch needs it.
-- Light composition work, for example a video in picture-in-picture, no
-  longer wakes the big cores for every frame: they sat at 1228 MHz 30% of
-  the time, now 3%. Feed scrolling drew about 10% less battery current in
-  three A/B runs.
-
-## Battery, in the kernel
-
-- sched-wlt (CPU clock):
-  - above 65% of a core's capacity the clock headroom drops from 125% to
-    110%, so the most expensive speeds are used less: an Instagram scroll
-    used 16% less power (2860 -> 2392 mW) and ran the gold cores 18%
-    lower, with the same jank
-  - each cluster has its own headroom setting (default unchanged)
-- CASS (which core runs a task):
-  - foreground threads that need less than half of a little core take an
-    idle little core instead of waking a big one
-  - between idle cores of the same size it picks the one in the lighter
-    sleep state, which wakes sooner and costs less to wake
-  - short real-time work (display, input, binder) takes a little core that
-    is running background work instead of waking a big one: 14% fewer big
-    core wakeups while scrolling YouTube (91k -> 78k a minute), janky
-    frames 3.2% -> 2.8%
-- The soft and hard lockup detectors are off at boot. They woke every CPU
-  every 12 s and kept the little cores out of their deepest sleep.
-- KFENCE, a memory-bug checker that ran on a 500 ms timer, is off.
-- The boot log copier, which woke a CPU every second, and the CPUCP log
-  are no longer loaded.
-- Ten debug-only modules are no longer loaded either (STM trace, IOMMU
-  test hooks, charger log polling and others); 298 -> 285 modules in all.
-
-## Kernel (6.18.63, Suvkernel prebuilt #58 -> #70)
-
-- Modules carry their BTF again.
-- The speaker amps stay on through system suspend while audio plays (the
-  call fix above).
+## Recovery
+- Recovery installs zips that aren't signed with the ROM's keys, such as
+  AnyKernel3 kernels. It used to stop on the signature check, and with
+  the log hidden it didn't even ask.
 
 ## Updates
+- The Updater shows the changelog for an update that is already
+  downloaded or installing too; it used to be blank there.
 
-- The Updater is included, with a feed of its own for redwood builds. It
-  can also install a zip from the phone: Updater > menu > Install local
-  update.
+## Kernel (Suvkernel prebuilt #70 -> 4.4 #101, Linux 6.18.63 -> 6.18.66)
+
+## Battery
+- Screen off on Wi-Fi: about 71 mA -> 16 mA in a 10 minute test. The
+  Wi-Fi chip now wakes for every third router beacon instead of every
+  second one (Qualcomm's own setting for redwood).
+- Screen off: light work runs only on the little cores; the big cores are
+  capped at 1.23 GHz and the prime core at 1.06 GHz until the screen
+  turns on.
+- Screen on: background work and an app's light threads stay on the
+  little cores; app launches still get the big cores. The prime core is
+  used only when nothing else fits. A Settings scroll drew 70-160 mA less
+  with the same jank.
+- Short-lived processes (for example a kernel manager polling every 2 s)
+  no longer wake the big cluster on an idle screen.
+- Suspend always uses s2idle, the mode that reaches the chip's deepest
+  sleep on redwood, and unused devices no longer keep the chip awake.
+
+## Smoothness
+- Read-ahead on the system and data partitions is 128 KB instead of 1 MB.
+  In a 10 minute test storage reads dropped 42%, app reloads 44% and
+  swapping 47%: fewer stutters when switching apps, and apps stay open
+  longer.
+
+## Fixes
+- Vibration: short taps (keyboard, clicks) no longer get skipped, the
+  motor calibration is reloaded if it reads back wrong, and its resonance
+  is detected more accurately.
+- Display: 16 fixes from Qualcomm's latest display driver (crashes in
+  buffer handling and screen recording/casting, recovery after a hiccup);
+  60/120 Hz switches no longer wait an extra frame for the backlight.
+- Camera, audio, Wi-Fi, mobile data and secure-world drivers: Qualcomm
+  security and crash fixes (out-of-bounds reads and writes, use-after-free,
+  races). One of them, in the hardware crypto driver, may help DRM (L1)
+  playback hangs.
+- A restart sometimes showed the boot logo twice; fixed.
+- A small kernel bug now only stops the app that hit it instead of
+  resetting the phone.
+- Fewer false error messages in the logs (hotword, audio routing, Wi-Fi
+  6 GHz, swap at boot).
 
 ## Notes
-
-- Known issue: opening a mode's edit screen can set that mode's equalizer to
-  flat, because the Dolby app sends its own stored Manual preset. Reset the
-  mode from its menu to get the tuned sound back.
+- Known issue: if your router sends IPv6 router advertisements very often
+  (some Airtel routers every 40 s), the phone still wakes for each one.
 - Remove the Dolby KernelSU module (redwood_dolby_atmos) before flashing,
   or it will cover the ROM's own files.
-- Check every zip against its .sha256 before flashing.
+- Check every file against its .sha256 / SHA256SUMS before flashing.
