@@ -7,9 +7,9 @@
 #
 # It adds the redwood local manifest, syncs the redwood repos and checks that
 # the device tree, the 6.18 kernel prebuilt, the vendor blobs, Dolby and the
-# MIUI camera are in place. The release keys go to vendor/lineage-priv/keys,
-# where the build signs with them. A path the ROM's own manifest already has is
-# left to the ROM, except hardware/dolby: that one is always ours.
+# MIUI camera are in place. A path the ROM's own manifest already has is left
+# to the ROM, except hardware/dolby: that one is always ours. The release keys
+# aren't touched: put them in vendor/lineage-priv/keys yourself.
 
 set -euo pipefail
 
@@ -56,20 +56,6 @@ grep -q "redwood-kernel-6.18" device/xiaomi/redwood/BoardConfig.mk ||
 [ -f hardware/redwood-compat/Android.bp ] || die "no redwood compat shims in hardware/redwood-compat"
 [ -f vendor/xiaomi/redwood-miuicamera/device.mk ] ||
     echo "    note: no MIUI camera in vendor/xiaomi/redwood-miuicamera, building without it"
-
-echo "==> Setting up the release keys"
-KEYS=vendor/lineage-priv/keys
-if [ ! -d "$KEYS/.git" ]; then
-    # a private repo: git needs credentials for it (gh auth setup-git, or a
-    # credential helper)
-    git clone -q "${KEYS_REPO:-https://github.com/suvojeet-sengupta/keys}" "$KEYS" ||
-        die "couldn't clone the keys into $KEYS; set KEYS_REPO or clone them there by hand"
-else
-    git -C "$KEYS" pull -q --ff-only || echo "    note: couldn't update $KEYS, using it as it is"
-fi
-[ -f "$KEYS/keys.mk" ] && [ -f "$KEYS/releasekey.pk8" ] ||
-    die "$KEYS has no keys.mk or releasekey"
-echo "    builds sign with $KEYS/releasekey"
 
 echo "    kernel $(sed -n 's/^release=//p' device/xiaomi/redwood-kernel-6.18/build-info.txt)"
 echo

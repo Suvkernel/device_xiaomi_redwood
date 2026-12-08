@@ -30,12 +30,11 @@ publish: an incremental build keeps the old build date.
 
 ## Signing
 
-The build signs itself with the release keys: `setup.sh` clones the private
-[keys](https://github.com/suvojeet-sengupta/keys) repo to
-`vendor/lineage-priv/keys` (set `KEYS_REPO` for another one; git needs
-credentials for it), and its `keys.mk` makes `releasekey` the default
-certificate. Every APK and APEX, the OTA package and the images come out
-signed and tagged `release-keys`, with no re-signing afterwards. `build.sh`
+The build signs itself with the release keys in `vendor/lineage-priv/keys`.
+`setup.sh` doesn't fetch them, so put them there yourself, with a `keys.mk`
+that makes `releasekey` the default certificate. Every APK and APEX, the OTA
+package and the images come out signed and tagged `release-keys`, with no
+re-signing afterwards. `build.sh`
 stops if the keys are missing or the build would sign with anything else,
 checks that the finished zip carries `releasekey`, and lists any APEX that
 has no key in the repo and kept its test key. Recovery only installs a zip
