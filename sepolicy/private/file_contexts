@@ -1,0 +1,3 @@
+/(system_ext|system/system_ext)/bin/suvpartsd              u:object_r:suvpartsd_exec:s0
+/dev/socket/suvparts                      u:object_r:suvpartsd_socket:s0
+/data/misc/suvparts(/.*)?                 u:object_r:suvparts_data_file:s0

@@ -1,0 +1,83 @@
+# suvpartsd: root helper that runs SuvParts' kernel commands, so the app works
+# without root. It is a shell for one app; this policy is what limits it.
+typeattribute suvpartsd coredomain;
+type suvpartsd_exec, system_file_type, exec_type, file_type;
+type suvpartsd_socket, file_type, coredomain_socket, mlstrustedobject;
+type suvparts_data_file, file_type, data_file_type, core_data_file_type;
+
+init_daemon_domain(suvpartsd)
+
+# The shell, toybox and the framework's command tools (settings, cmd, svc, pm)
+allow suvpartsd shell_exec:file rx_file_perms;
+allow suvpartsd toolbox_exec:file rx_file_perms;
+allow suvpartsd system_file:file rx_file_perms;
+allow suvpartsd system_file:dir r_dir_perms;
+allow suvpartsd system_linker_exec:file rx_file_perms;
+allow suvpartsd self:global_capability_class_set { chown dac_override dac_read_search fowner fsetid kill sys_nice sys_resource };
+allow suvpartsd self:fifo_file rw_file_perms;
+
+# Kernel files: every labelled tuning node under /sys and /proc. Left out:
+# what Android keeps from every system domain (the unlabelled sysfs and proc,
+# battery info, LEDs, uhid, kallsyms) and what only init, ueventd or
+# bpfloader may write. Suvkernel's own nodes get their own label in
+# genfs_contexts so they are reachable.
+allow suvpartsd { sysfs_type proc_type }:dir r_dir_perms;
+allow suvpartsd { sysfs_type proc_type }:lnk_file r_file_perms;
+allow suvpartsd {
+    sysfs_type
+    -sysfs
+    -sysfs_batteryinfo
+    -sysfs_leds
+    -sysfs_uhid
+    -sysfs_usermodehelper
+    -sysfs_devices_cs_etm
+    -sysfs_pgsize_migration
+}:file rw_file_perms;
+allow suvpartsd {
+    proc_type
+    -proc
+    -proc_kallsyms
+    -proc_security
+    -proc_bpf
+}:file rw_file_perms;
+allow suvpartsd config_gz:file r_file_perms;
+
+# Kernel log (dmesg)
+allow suvpartsd self:capability2 syslog;
+allow suvpartsd kernel:system syslog_read;
+
+# Kernel modules: list, unload, and load the ones on system or system_dlkm.
+# Android allows module_load only from read-only partitions, so a .ko from
+# /data cannot be loaded; Treble keeps system domains out of vendor files.
+allow suvpartsd self:global_capability_class_set sys_module;
+allow suvpartsd { system_file system_dlkm_file }:system module_load;
+
+# Kernel update, zip flash and backup: read and write boot (dtbo carries a
+# vendor label here, so vendor/suvpartsd.te allows it)
+allow suvpartsd block_device:dir r_dir_perms;
+allow suvpartsd block_device:lnk_file r_file_perms;
+allow suvpartsd boot_block_device:blk_file rw_file_perms;
+
+# Its own work area: backups, kernel zips and the AnyKernel3 tools they carry
+allow suvpartsd system_data_file:dir search;
+allow suvpartsd suvparts_data_file:dir create_dir_perms;
+allow suvpartsd suvparts_data_file:file { create_file_perms rx_file_perms execute_no_trans };
+allow suvpartsd suvparts_data_file:lnk_file create_file_perms;
+
+# Files SuvParts hands over from its own storage: downloads and picked zips
+allow suvpartsd privapp_data_file:dir r_dir_perms;
+allow suvpartsd privapp_data_file:file r_file_perms;
+
+# settings, cmd, svc and pm talk to system_server like the adb shell does
+binder_use(suvpartsd)
+binder_call(suvpartsd, system_server)
+binder_call(system_server, suvpartsd)
+allow suvpartsd { app_api_service system_api_service }:service_manager find;
+allow system_server suvpartsd:fd use;
+allow system_server suvpartsd:fifo_file rw_file_perms;
+allow system_server suvpartsd:unix_stream_socket { read write getattr };
+allow system_server suvparts_data_file:file r_file_perms;
+
+# init.redwood.dc_dimming.rc writes Suvkernel's DC dimming switch at boot;
+# init may not write plain sysfs, so this only works with the label above
+allow init sysfs_suvkernel:file w_file_perms;

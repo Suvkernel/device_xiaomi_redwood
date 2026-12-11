@@ -71,3 +71,31 @@ genfscon sysfs /devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-00/c440000.q
 genfscon sysfs /devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-00/c440000.qcom,spmi:qcom,pmk8350@0:rtc@6100/rtc/rtc0/alarmtimer u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qcom,ucsi/power_supply u:object_r:vendor_sysfs_usb_supply:s0
 genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qcom,ucsi/power_supply/ucsi-source-psy-soc:qcom,pmic_glink:qcom,ucsi1/wakeup u:object_r:sysfs_wakeup:s0
+
+# Suvkernel's own parameters and the files SuvParts tunes that Android leaves
+# as plain sysfs or proc; see public/suvkernel.te
+genfscon sysfs /module/teo/parameters u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /module/camera/parameters/flashlight_ma u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /module/msm_drm/parameters/dc_dimming u:object_r:sysfs_suvkernel:s0
+genfscon proc /sys/vm/vfs_cache_pressure u:object_r:proc_suvkernel:s0
+genfscon proc /sys/vm/dirty_ratio u:object_r:proc_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/queue/scheduler u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/queue/read_ahead_kb u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:1/block/sdb/queue/scheduler u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:1/block/sdb/queue/read_ahead_kb u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:2/block/sdc/queue/scheduler u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:2/block/sdc/queue/read_ahead_kb u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:3/block/sdd/queue/scheduler u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:3/block/sdd/queue/read_ahead_kb u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:4/block/sde/queue/scheduler u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:4/block/sde/queue/read_ahead_kb u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:5/block/sdf/queue/scheduler u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:5/block/sdf/queue/read_ahead_kb u:object_r:sysfs_suvkernel:s0
+
+# Touch report rate and game mode on 6.18, where the SPI controller sits under
+# the QUP wrapper (the path above is the 6.12 one)
+genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a94000.spi/spi_master/spi0/spi0.0/switch_report_rate u:object_r:vendor_sysfs_touch_mode:s0
+genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a94000.spi/spi_master/spi0/spi0.0/game_mode u:object_r:vendor_sysfs_touch_mode:s0
+
+# Haptic strength (awinic gain); the vibrator HAL doesn't use this file
+genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a84000.i2c/i2c-3/3-005a/gain u:object_r:sysfs_suvkernel:s0

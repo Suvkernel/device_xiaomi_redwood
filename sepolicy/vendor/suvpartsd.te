@@ -1,0 +1,3 @@
+# dtbo is labelled vendor_custom_ab_block_device on redwood; suvpartsd writes
+# it with boot when SuvParts flashes, backs up or restores a kernel
+allow suvpartsd vendor_custom_ab_block_device:blk_file rw_file_perms;

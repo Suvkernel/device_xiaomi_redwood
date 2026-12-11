@@ -1,0 +1,10 @@
+# Kernel files that Android leaves unlabelled (plain sysfs or proc), which
+# no system domain may touch. genfs_contexts gives these their own label so
+# suvpartsd can tune them: Suvkernel's own module parameters, and the
+# sysctls SuvParts sets. Public, so vendor policy can keep its access too.
+type sysfs_suvkernel, fs_type, sysfs_type;
+type proc_suvkernel, fs_type, proc_type;
+
+# suvpartsd, SuvParts' root helper (private/suvpartsd.te). Public so vendor
+# policy can give it the vendor-labelled partitions it flashes.
+type suvpartsd, domain, mlstrustedsubject;

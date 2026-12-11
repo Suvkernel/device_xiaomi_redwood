@@ -1,0 +1,10 @@
+# Root helper for SuvParts' kernel controls; see suvpartsd.c
+service suvpartsd /system_ext/bin/suvpartsd
+    class main
+    user root
+    group root system
+    socket suvparts stream 0666 root system
+
+# Backups, kernel zips and work files the helper keeps for SuvParts
+on post-fs-data
+    mkdir /data/misc/suvparts 0700 root root

@@ -1,0 +1,11 @@
+# SuvParts, the Suvkernel companion app, preinstalled as a privileged app.
+# It gets the same rules as any privileged app, plus a line to suvpartsd for
+# the kernel controls (see suvpartsd.te).
+type suvparts_app, domain;
+typeattribute suvparts_app coredomain;
+
+app_domain(suvparts_app)
+net_domain(suvparts_app)
+priv_app_domain(suvparts_app)
+
+unix_socket_connect(suvparts_app, suvpartsd, suvpartsd)

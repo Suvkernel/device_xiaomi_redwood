@@ -1,0 +1,50 @@
+//
+// SuvParts, the Suvkernel companion app, with its root helper so it works
+// without root on this ROM.
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Kept signed with SuvParts' own key, so updates from its GitHub releases
+// install over the ROM's copy. preprocessed: the APK is already zipaligned
+// with its dex and JNI libs stored, so the build copies it as it is; any
+// change would break its v2 signature (and Soong requires it for target SDK 30+).
+android_app_import {
+    name: "SuvParts",
+    apk: "SuvParts.apk",
+    presigned: true,
+    preprocessed: true,
+    privileged: true,
+    system_ext_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: [
+        "suvpartsd",
+        "default-permissions-suvparts.xml",
+    ],
+}
+
+cc_binary {
+    name: "suvpartsd",
+    srcs: ["suvpartsd.c"],
+    shared_libs: [
+        "libcutils",
+        "liblog",
+        "libselinux",
+    ],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+    init_rc: ["suvpartsd.rc"],
+    system_ext_specific: true,
+}
+
+// Notifications on from the first boot, for the battery monitor and alerts
+prebuilt_etc {
+    name: "default-permissions-suvparts.xml",
+    src: "default-permissions-suvparts.xml",
+    sub_dir: "default-permissions",
+    system_ext_specific: true,
+}
