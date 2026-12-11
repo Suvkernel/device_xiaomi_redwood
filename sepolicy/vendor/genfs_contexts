@@ -77,6 +77,7 @@ genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qco
 genfscon sysfs /module/teo/parameters u:object_r:sysfs_suvkernel:s0
 genfscon sysfs /module/camera/parameters/flashlight_ma u:object_r:sysfs_suvkernel:s0
 genfscon sysfs /module/msm_drm/parameters/dc_dimming u:object_r:sysfs_suvkernel:s0
+genfscon sysfs /module/msm_drm/parameters/dc_dimming_threshold u:object_r:sysfs_suvkernel:s0
 genfscon proc /sys/vm/vfs_cache_pressure u:object_r:proc_suvkernel:s0
 genfscon proc /sys/vm/dirty_ratio u:object_r:proc_suvkernel:s0
 genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/queue/scheduler u:object_r:sysfs_suvkernel:s0
