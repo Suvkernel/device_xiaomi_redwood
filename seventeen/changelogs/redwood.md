@@ -1,77 +1,84 @@
 # PixelOS 17 for redwood (POCO X5 Pro 5G)
 
-Changes since 20261202-1404
+Changes since 20261207-1111
 
-## 5G and calls
-- Network & internet > 5G standalone (SA): a switch for each SIM. Airtel's
-  carrier settings keep SA off, so an Airtel SIM stayed on LTE even where
-  Airtel runs SA cells. Jio already had SA on.
-- Turning SA on also turns on NR voice (VoNR). Before, IMS registered over
-  NR on Airtel but every call failed.
-- For an Airtel SIM, turning SA on also writes the IMS settings Airtel's
-  modem config lacks (taken from the Moto Edge 70 Fusion), so IMS
-  registers on NR and calls go over VoNR. The modem reads them when it
-  starts, so the page asks for a restart.
-- On a carrier whose calls only work over LTE, calls fail while the SIM
-  is on SA; the page says so.
+## Dolby
+- Spatial audio: Dolby's Spatial audio profile now shows in the Dolby app,
+  above Stereo audio, and works on the speakers, wired headphones and
+  Bluetooth. Android's own Spatial audio switch (Settings > Sound) finds it
+  too. Head tracking is not supported.
+- Speakers play in stereo through Dolby. Before, Dolby treated them as one
+  mono speaker.
+- Turning the phone no longer swaps the left and right speakers for a moment
+  and then swaps them back. Only the audio driver follows the rotation now.
+- Wired headphones no longer crackle or distort at high volume: Dolby keeps
+  some headroom and no longer boosts the top of the volume range.
+- Light mode: a profile's edit page (Smart audio) was a black screen. It now
+  has a proper background.
 
-## Camera
-- MIUI camera: no longer crashes on open on a permissive build (the
-  algoup library tried an engine redwood doesn't have).
+## Display
+- Settings > Display > DC dimming: a switch for Suvkernel's flicker-free low
+  brightness. Below a brightness threshold the panel stays out of its
+  flickering range and the picture is dimmed in software instead.
+- A Threshold slider sets where DC dimming starts, from 5% to 40% of normal
+  maximum brightness (default 20%). Higher avoids more flicker but shows
+  more banding in dark scenes.
+- Both settings stay after a restart.
 
-## Recovery
-- Recovery installs zips that aren't signed with the ROM's keys, such as
-  AnyKernel3 kernels. It used to stop on the signature check, and with
-  the log hidden it didn't even ask.
+## Recovery and flashing
+- Recovery trusts Suvkernel's signing key, so Suvkernel kernel zips install
+  without the "Signature verification failed" prompt.
+- The fastboot zip also flashes on phones whose bootloader calls the device
+  redwoodin.
 
-## Updates
-- The Updater shows the changelog for an update that is already
-  downloaded or installing too; it used to be blank there.
+## Kernel (Suvkernel 4.4 #101 -> 4.7 #128, Linux 6.18.66 -> 6.18.67)
 
-## Kernel (Suvkernel prebuilt #70 -> 4.4 #101, Linux 6.18.63 -> 6.18.66)
+### Battery and deep sleep
+- teo is the idle governor: cores pick the right sleep depth far more often.
+- With the screen off, idle cores stop the 4 ms tick and sleep longer. In a
+  screen-off test, SoC deep sleep went from 26% to 37% and the average drain
+  from 122 mA to 84 mA.
+- Mobile data keeps the phone awake for 30 ms after a lone packet instead
+  of 100-125 ms. Download and upload speed are the same.
+- Wi-Fi: routers that send IPv6 router advertisements every 40 s (some
+  Airtel routers) no longer wake the phone each time.
+- fq is the default network queue, so bbr wakes the CPU less often.
+- schedutil climbs to a higher speed only after a short wait, saving power
+  on brief bursts; heavy work still gets full speed at once.
 
-## Battery
-- Screen off on Wi-Fi: about 71 mA -> 16 mA in a 10 minute test. The
-  Wi-Fi chip now wakes for every third router beacon instead of every
-  second one (Qualcomm's own setting for redwood).
-- Screen off: light work runs only on the little cores; the big cores are
-  capped at 1.23 GHz and the prime core at 1.06 GHz until the screen
-  turns on.
-- Screen on: background work and an app's light threads stay on the
-  little cores; app launches still get the big cores. The prime core is
-  used only when nothing else fits. A Settings scroll drew 70-160 mA less
-  with the same jank.
-- Short-lived processes (for example a kernel manager polling every 2 s)
-  no longer wake the big cluster on an idle screen.
-- Suspend always uses s2idle, the mode that reaches the chip's deepest
-  sleep on redwood, and unused devices no longer keep the chip awake.
+### Charging
+- The charge limit works: charging stops at the limit and resumes 5% below
+  it, or when you unplug.
+- Battery and USB report the real charging watts instead of a fixed 10 W.
+- The charging sound plays once on plug-in instead of twice.
 
-## Smoothness
-- Read-ahead on the system and data partitions is 128 KB instead of 1 MB.
-  In a 10 minute test storage reads dropped 42%, app reloads 44% and
-  swapping 47%: fewer stutters when switching apps, and apps stay open
-  longer.
+### Smoother
+- Four scheduler fixes from Linux 7.1 and 7.2: fewer rare long touch and UI
+  delays under heavy load, and heavy work reaches the big cores sooner.
+- LZ4 v1.11.1: about 12% faster decompression for zram and system reads.
 
-## Fixes
-- Vibration: short taps (keyboard, clicks) no longer get skipped, the
-  motor calibration is reloaded if it reads back wrong, and its resonance
-  is detected more accurately.
-- Display: 16 fixes from Qualcomm's latest display driver (crashes in
-  buffer handling and screen recording/casting, recovery after a hiccup);
-  60/120 Hz switches no longer wait an extra frame for the backlight.
-- Camera, audio, Wi-Fi, mobile data and secure-world drivers: Qualcomm
-  security and crash fixes (out-of-bounds reads and writes, use-after-free,
-  races). One of them, in the hardware crypto driver, may help DRM (L1)
-  playback hangs.
-- A restart sometimes showed the boot logo twice; fixed.
-- A small kernel bug now only stops the app that hit it instead of
-  resetting the phone.
-- Fewer false error messages in the logs (hotword, audio routing, Wi-Fi
-  6 GHz, swap at boot).
+### Calls and USB
+- Bluetooth headset calls no longer turn robotic after the headset
+  reconnects or you switch between Bluetooth and the speaker.
+- USB no longer drops at boot or when you plug in.
+
+### Display
+- DC dimming in the display driver (the switch is in Settings > Display).
+  Its threshold is capped at the normal maximum brightness, so it can
+  never push low brightness into the high-brightness range.
+
+### More
+- The flashlight can go up to 500 mA (set it with SuvParts).
+- NTFS read and write for USB drives; nftables and ipset for firewall and
+  VPN apps.
+- Linux 6.18.67: 759 upstream stability and security fixes, 259 of them in
+  code redwood runs (memory, storage, Bluetooth, network, USB accessories).
+
+### Boot
+- No more init errors at boot for kernel nodes that 6.18 doesn't have.
 
 ## Notes
-- Known issue: if your router sends IPv6 router advertisements very often
-  (some Airtel routers every 40 s), the phone still wakes for each one.
-- Remove the Dolby KernelSU module (redwood_dolby_atmos) before flashing,
-  or it will cover the ROM's own files.
+- If you installed the Dolby app update or any Dolby test module by hand,
+  remove it before updating, or it will cover the ROM's own files.
+- Known issue: Dolby's Spatial audio has no head tracking.
 - Check every file against its .sha256 / SHA256SUMS before flashing.
