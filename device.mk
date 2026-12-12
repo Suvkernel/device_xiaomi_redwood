@@ -293,6 +293,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init.redwood.mglru.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.redwood.mglru.rc \
     $(LOCAL_PATH)/rootdir/etc/init.redwood.panic.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.redwood.panic.rc \
     $(LOCAL_PATH)/rootdir/etc/init.redwood.persist.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.redwood.persist.rc \
+    $(LOCAL_PATH)/rootdir/etc/init.redwood.dc_dimming.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.redwood.dc_dimming.rc \
     $(LOCAL_PATH)/rootdir/etc/init.redwood.touch.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.redwood.touch.rc
 
 PRODUCT_COPY_FILES += \
@@ -463,6 +464,13 @@ PRODUCT_COPY_FILES += \
 # Recovery
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init.recovery.qcom.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.qcom.rc
+
+# Trust Suvkernel's signing key in recovery, so its kernel zips install
+# without the "Signature verification failed" prompt. Other unsigned zips
+# still get it. Only the certificate is here; the private key stays on the
+# kernel build host.
+PRODUCT_EXTRA_RECOVERY_KEYS += \
+    device/xiaomi/redwood/security/suvkernel
 
 # Sensors
 PRODUCT_PACKAGES += \
