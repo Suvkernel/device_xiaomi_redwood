@@ -47,6 +47,13 @@ out=out/target/product/redwood
 tfdir=$out/obj/PACKAGING/target_files_intermediates
 tf=$out/redwood-target_files.zip
 
+# Without BUILD_NUMBER the build number is "eng." and the first six letters
+# of the account that builds, and it ends up in the build fingerprint and
+# description. Use the build time instead, in seconds since 1970, which is
+# also what the build makes ro.build.version.incremental for an eng number.
+export BUILD_NUMBER=${BUILD_NUMBER:-$(date -u +%s)}
+[[ $BUILD_NUMBER =~ ^[0-9]+$ ]] || die "BUILD_NUMBER must be a number, not $BUILD_NUMBER"
+
 source build/envsetup.sh
 lunch "lineage_redwood-${RELEASE:-cp2a}-$variant"
 
