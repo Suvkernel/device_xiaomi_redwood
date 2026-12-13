@@ -43,8 +43,6 @@ Needs a kernel with DC dimming, such as Suvkernel 4.5 build 109 or newer.</strin
     <string name="kcal_cont_title">Contrast</string>
     <string name="kcal_percent_summary">%1$d%%</string>
     <string name="kcal_hue_summary">%1$d°</string>
-    <string name="kcal_invert_title">Invert colors</string>
-    <string name="kcal_invert_summary">Show the screen as a negative</string>
     <string name="kcal_reset_title">Reset</string>
     <string name="kcal_reset_summary">Put every setting back to its default</string>
     <string name="kcal_description">These settings change the picture in the display hardware, on top of night light and the color mode, so they cost no battery or speed. They stay after a restart.

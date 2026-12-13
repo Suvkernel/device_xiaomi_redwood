@@ -9,4 +9,3 @@ persist.sys.kcal.sat                u:object_r:kcal_prop:s0 exact int
 persist.sys.kcal.hue                u:object_r:kcal_prop:s0 exact int
 persist.sys.kcal.val                u:object_r:kcal_prop:s0 exact int
 persist.sys.kcal.cont               u:object_r:kcal_prop:s0 exact int
-persist.sys.kcal.invert             u:object_r:kcal_prop:s0 exact bool
