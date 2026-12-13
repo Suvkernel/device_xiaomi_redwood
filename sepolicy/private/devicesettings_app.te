@@ -28,3 +28,6 @@ hwbinder_use(devicesettings_app)
 
 # Set the DC dimming switch and threshold from the display settings
 set_prop(devicesettings_app, dc_dimming_prop)
+
+# Set the screen color (KCAL) from the display settings
+set_prop(devicesettings_app, kcal_prop)

@@ -75,3 +75,6 @@ genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qco
 # DC dimming (Suvkernel's display driver); the kernel leaves them plain sysfs
 genfscon sysfs /module/msm_drm/parameters/dc_dimming u:object_r:sysfs_dc_dimming:s0
 genfscon sysfs /module/msm_drm/parameters/dc_dimming_threshold u:object_r:sysfs_dc_dimming:s0
+
+# KCAL screen color (Suvkernel's display driver)
+genfscon sysfs /devices/platform/kcal_ctrl.0 u:object_r:sysfs_kcal:s0

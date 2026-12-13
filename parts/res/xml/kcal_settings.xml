@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <SwitchPreference
+        android:key="kcal_enable"
+        android:persistent="false"
+        android:title="@string/kcal_enable_title"
+        android:summary="@string/kcal_enable_summary" />
+
+    <PreferenceCategory
+        android:key="kcal_rgb_category"
+        android:title="@string/kcal_rgb_category">
+
+        <org.lineageos.settings.widget.SeekBarPreference
+            android:key="kcal_red"
+            android:persistent="false"
+            android:title="@string/kcal_red_title"
+            android:layout="@layout/preference_slider" />
+
+        <org.lineageos.settings.widget.SeekBarPreference
+            android:key="kcal_green"
+            android:persistent="false"
+            android:title="@string/kcal_green_title"
+            android:layout="@layout/preference_slider" />
+
+        <org.lineageos.settings.widget.SeekBarPreference
+            android:key="kcal_blue"
+            android:persistent="false"
+            android:title="@string/kcal_blue_title"
+            android:layout="@layout/preference_slider" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="kcal_picture_category"
+        android:title="@string/kcal_picture_category">
+
+        <org.lineageos.settings.widget.SeekBarPreference
+            android:key="kcal_sat"
+            android:persistent="false"
+            android:title="@string/kcal_sat_title"
+            android:layout="@layout/preference_slider" />
+
+        <org.lineageos.settings.widget.SeekBarPreference
+            android:key="kcal_hue"
+            android:persistent="false"
+            android:title="@string/kcal_hue_title"
+            android:layout="@layout/preference_slider" />
+
+        <org.lineageos.settings.widget.SeekBarPreference
+            android:key="kcal_val"
+            android:persistent="false"
+            android:title="@string/kcal_val_title"
+            android:layout="@layout/preference_slider" />
+
+        <org.lineageos.settings.widget.SeekBarPreference
+            android:key="kcal_cont"
+            android:persistent="false"
+            android:title="@string/kcal_cont_title"
+            android:layout="@layout/preference_slider" />
+
+        <SwitchPreference
+            android:key="kcal_invert"
+            android:persistent="false"
+            android:title="@string/kcal_invert_title"
+            android:summary="@string/kcal_invert_summary" />
+
+    </PreferenceCategory>
+
+    <Preference
+        android:key="kcal_reset"
+        android:title="@string/kcal_reset_title"
+        android:summary="@string/kcal_reset_summary" />
+
+    <Preference
+        android:key="kcal_info"
+        android:selectable="false"
+        android:summary="@string/kcal_description" />
+
+</PreferenceScreen>
