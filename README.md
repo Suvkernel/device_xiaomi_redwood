@@ -5,7 +5,7 @@ with the 6.18 kernel prebuilt.
 
 | Path | Repo |
 | --- | --- |
-| device/xiaomi/redwood | [suvojeet-sengupta/device_xiaomi_redwood](https://github.com/suvojeet-sengupta/device_xiaomi_redwood) `seventeen` |
+| device/xiaomi/redwood | [Suvkernel/device_xiaomi_redwood](https://github.com/Suvkernel/device_xiaomi_redwood) `seventeen` |
 | device/xiaomi/redwood-kernel-6.18 | [Suvkernel/device_xiaomi_redwood-kernel-6.18](https://github.com/Suvkernel/device_xiaomi_redwood-kernel-6.18) `main` |
 | vendor/xiaomi/redwood | [suvojeet-sengupta/vendor_xiaomi_redwood_pixelos](https://github.com/suvojeet-sengupta/vendor_xiaomi_redwood_pixelos) `seventeen` |
 | vendor/xiaomi/redwood-miuicamera | [genie1997/redwood_miuicamera](https://github.com/genie1997/redwood_miuicamera) `seventeen` |
@@ -19,7 +19,7 @@ with the 6.18 kernel prebuilt.
 mkdir pixelos && cd pixelos
 repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs
 repo sync -c -j8 --force-sync --no-tags
-git clone -b seventeen-setup https://github.com/suvojeet-sengupta/device_xiaomi_redwood ~/redwood-pixelos-setup
+git clone -b seventeen-setup https://github.com/Suvkernel/device_xiaomi_redwood ~/redwood-pixelos-setup
 ~/redwood-pixelos-setup/setup.sh
 ~/redwood-pixelos-setup/build.sh -i
 ```
@@ -27,6 +27,11 @@ git clone -b seventeen-setup https://github.com/suvojeet-sengupta/device_xiaomi_
 `build.sh` takes `user`, `userdebug` (default) or `eng`, and `RELEASE` picks
 another release config (default `cp2a`). Use `-i` for every build you
 publish: an incremental build keeps the old build date.
+
+`build.sh` sets `BUILD_NUMBER` to the build time (Unix seconds) unless you
+export a number yourself, so the fingerprint, the description and
+`ro.build.version.incremental` read like an official build's instead of
+`eng.<user>`.
 
 ## Signing
 
@@ -49,4 +54,4 @@ and `images/` with boot, vendor_boot and dtbo.
 
 KernelSU, KernelSU Next and KowSU patch the boot image with their
 android17-6.18 module. Pick the KMI `android17-6.18` by hand: the kernel
-release (`6.18.33-Suvkernel`) doesn't name it.
+release (`6.18.67-Suvkernel`) doesn't name it.
