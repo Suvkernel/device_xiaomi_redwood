@@ -33,6 +33,11 @@ existing ones instead. It warns when an existing path comes from another repo.
 another release config (default `cp2a`). Use `-i` for every build you
 publish: an incremental build keeps the old build date.
 
+`build.sh` sets `BUILD_NUMBER` to the build time (Unix seconds) unless you
+export a number yourself, so the fingerprint, the description and
+`ro.build.version.incremental` read like an official build's instead of
+`eng.<user>`.
+
 ## Signing
 
 The build signs itself with the release keys. `setup.sh` clones the
