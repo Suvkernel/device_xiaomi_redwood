@@ -23,13 +23,29 @@ The `seventeen-setup` branch has the local manifest and the scripts:
 ```bash
 repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs
 repo sync -c -j8 --force-sync --no-tags
-git clone -b seventeen-setup https://github.com/suvojeet-sengupta/android_device_xiaomi_redwood_pixelos ~/redwood-pixelos-setup
+git clone -b seventeen-setup https://github.com/Suvkernel/device_xiaomi_redwood ~/redwood-pixelos-setup
 ~/redwood-pixelos-setup/setup.sh
 ~/redwood-pixelos-setup/build.sh -i
 ```
 
 KernelSU, KernelSU Next and KowSU patch the boot image with their
 android17-6.18 module (KMI android17-6.18, chosen by hand).
+
+### Updates
+
+The Updater reads its feed, changelog and maintainer info from the
+[`ota`](https://github.com/Suvkernel/device_xiaomi_redwood/tree/ota) branch,
+so a push there is a release; its README says how to make the entries.
+
+### Device settings
+
+Settings > Display holds the device's own pages:
+
+- Screen color: red, green and blue, saturation, hue, value and contrast,
+  applied by Suvkernel's KCAL in the display pipeline. For inverted colors,
+  use Android's own switch under Accessibility.
+- DC dimming: flicker-free low brightness, with a threshold slider.
+- High touch polling rate and Touch game mode.
 
 ## Device specifications
 
