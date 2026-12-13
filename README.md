@@ -5,6 +5,15 @@ branch, so a push here is a release. The device tree is on the other branches.
 
 - `seventeen/redwood.json`: the updates, an array. An empty one offers nothing.
 - `seventeen/changelogs/redwood.md`: the changelog the app shows.
+- `seventeen/info/redwood.json`: shown on every Updater screen, with or
+  without an update. Every field is optional; an empty value hides its part.
+  - `maintainer`, `maintainer_url`: "Maintained by" and where tapping it goes.
+  - `donate_url`: the Donate button.
+  - `notice`: a short message, in Markdown.
+  - `links`: up to 6 buttons, each `{"title": ..., "url": ...}`.
+
+  Links must be https; others are ignored. Edit and push it any time: the app
+  reads it again on every update check.
 
 `seventeen` is the PixelOS branch the build carries in `net.pixelos.version`.
 
