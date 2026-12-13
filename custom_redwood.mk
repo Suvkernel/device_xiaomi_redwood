@@ -30,6 +30,8 @@ PRODUCT_SYSTEM_DEVICE := redwood
 
 # A local build otherwise names the account and machine it was built on
 PRODUCT_BUILD_PROP_OVERRIDES += \
+    BuildDesc="redwood_global-user 14 UKQ1.240624.001 OS2.0.17.0.UMSMIXM release-keys" \
+    BuildFingerprint=POCO/redwood_global/redwood:14/UKQ1.240624.001/OS2.0.17.0.UMSMIXM:user/release-keys \
     BuildHostname=android-build \
     BuildUsername=builder \
     DeviceName=$(PRODUCT_SYSTEM_DEVICE) \
