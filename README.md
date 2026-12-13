@@ -30,6 +30,15 @@ m evolution
 KernelSU, KernelSU Next and KowSU patch the boot image with their
 android17-6.18 module (KMI android17-6.18, chosen by hand).
 
+### Device settings
+
+Settings > Display holds the device's own pages:
+
+- Screen color: red, green and blue, saturation, hue, value and contrast,
+  applied by Suvkernel's KCAL in the display pipeline. For inverted colors,
+  use Android's own switch under Accessibility.
+- DC dimming: flicker-free low brightness, with a threshold slider.
+
 ## Device specifications
 
 Basic   | Spec Sheet
