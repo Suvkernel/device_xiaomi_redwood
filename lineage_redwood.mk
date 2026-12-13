@@ -30,8 +30,6 @@ PRODUCT_SYSTEM_DEVICE := redwood
 
 # A local build otherwise names the account and machine it was built on
 PRODUCT_BUILD_PROP_OVERRIDES += \
-    BuildDesc=self \
-    BuildFingerprint=self \
     BuildHostname=android-build \
     BuildUsername=builder \
     DeviceName=$(PRODUCT_SYSTEM_DEVICE) \
