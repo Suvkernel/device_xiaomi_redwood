@@ -6,3 +6,6 @@ allow init vendor_sysfs_touch_mode:file w_file_perms;
 
 # DC dimming from the display settings, written by init.redwood.dc_dimming.rc
 allow init sysfs_dc_dimming:file w_file_perms;
+
+# Screen color from the display settings, written by init.redwood.kcal.rc
+allow init sysfs_kcal:file w_file_perms;

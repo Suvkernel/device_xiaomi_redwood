@@ -1,3 +1,12 @@
 # DC dimming (XiaomiParts); init.redwood.dc_dimming.rc passes them to the kernel
 persist.sys.dc_dimming              u:object_r:dc_dimming_prop:s0 exact bool
 persist.sys.dc_dimming_threshold    u:object_r:dc_dimming_prop:s0 exact int
+
+# Screen color (XiaomiParts); init.redwood.kcal.rc passes them to the kernel
+persist.sys.kcal.enable             u:object_r:kcal_prop:s0 exact bool
+persist.sys.kcal.rgb                u:object_r:kcal_prop:s0 exact string
+persist.sys.kcal.sat                u:object_r:kcal_prop:s0 exact int
+persist.sys.kcal.hue                u:object_r:kcal_prop:s0 exact int
+persist.sys.kcal.val                u:object_r:kcal_prop:s0 exact int
+persist.sys.kcal.cont               u:object_r:kcal_prop:s0 exact int
+persist.sys.kcal.invert             u:object_r:kcal_prop:s0 exact bool

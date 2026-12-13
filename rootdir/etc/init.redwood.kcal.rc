@@ -1,0 +1,25 @@
+# Screen color from the display settings (XiaomiParts), passed to the KCAL
+# controls of Suvkernel's display driver. The kernel starts neutral, so write
+# the saved values again once boot completes. Unset properties leave the
+# kernel's value alone; kernels without KCAL just ignore the writes.
+on property:sys.boot_completed=1 && property:persist.sys.kcal.rgb=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal ${persist.sys.kcal.rgb}
+
+on property:sys.boot_completed=1 && property:persist.sys.kcal.sat=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal_sat ${persist.sys.kcal.sat}
+
+on property:sys.boot_completed=1 && property:persist.sys.kcal.hue=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal_hue ${persist.sys.kcal.hue}
+
+on property:sys.boot_completed=1 && property:persist.sys.kcal.val=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal_val ${persist.sys.kcal.val}
+
+on property:sys.boot_completed=1 && property:persist.sys.kcal.cont=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal_cont ${persist.sys.kcal.cont}
+
+on property:sys.boot_completed=1 && property:persist.sys.kcal.invert=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal_invert ${persist.sys.kcal.invert}
+
+# Last, so the settings above are in place before the colors switch on
+on property:sys.boot_completed=1 && property:persist.sys.kcal.enable=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal_enable ${persist.sys.kcal.enable}
