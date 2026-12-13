@@ -63,12 +63,6 @@
             android:title="@string/kcal_cont_title"
             android:layout="@layout/preference_slider" />
 
-        <SwitchPreference
-            android:key="kcal_invert"
-            android:persistent="false"
-            android:title="@string/kcal_invert_title"
-            android:summary="@string/kcal_invert_summary" />
-
     </PreferenceCategory>
 
     <Preference

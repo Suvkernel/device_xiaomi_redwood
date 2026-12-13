@@ -22,7 +22,6 @@ public final class KcalUtils {
     static final String PROP_HUE = "persist.sys.kcal.hue";
     static final String PROP_VAL = "persist.sys.kcal.val";
     static final String PROP_CONT = "persist.sys.kcal.cont";
-    static final String PROP_INVERT = "persist.sys.kcal.invert";
 
     // Ranges of the kernel's KCAL files
     static final int RGB_MIN = 1;
@@ -46,10 +45,6 @@ public final class KcalUtils {
 
     static boolean isEnabled() {
         return SystemProperties.getBoolean(PROP_ENABLE, false);
-    }
-
-    static boolean isInverted() {
-        return SystemProperties.getBoolean(PROP_INVERT, false);
     }
 
     /** Red, green and blue, each RGB_MIN to RGB_MAX. */
@@ -77,10 +72,6 @@ public final class KcalUtils {
         return setProp(PROP_ENABLE, enabled ? "1" : "0");
     }
 
-    static boolean setInverted(boolean inverted) {
-        return setProp(PROP_INVERT, inverted ? "1" : "0");
-    }
-
     static boolean setRgb(int[] rgb) {
         return setProp(PROP_RGB, clamp(rgb[0], RGB_MIN, RGB_MAX) + " "
                 + clamp(rgb[1], RGB_MIN, RGB_MAX) + " " + clamp(rgb[2], RGB_MIN, RGB_MAX));
@@ -96,8 +87,7 @@ public final class KcalUtils {
                 && setInt(PROP_SAT, SAT_NEUTRAL)
                 && setInt(PROP_HUE, HUE_NEUTRAL)
                 && setInt(PROP_VAL, VAL_NEUTRAL)
-                && setInt(PROP_CONT, CONT_NEUTRAL)
-                && setInverted(false);
+                && setInt(PROP_CONT, CONT_NEUTRAL);
     }
 
     /** Returns false if the property could not be set (e.g. denied by SELinux). */

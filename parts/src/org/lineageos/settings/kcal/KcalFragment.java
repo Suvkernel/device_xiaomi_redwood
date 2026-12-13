@@ -25,13 +25,11 @@ public class KcalFragment extends PreferenceFragment
     private static final String KEY_HUE = "kcal_hue";
     private static final String KEY_VAL = "kcal_val";
     private static final String KEY_CONT = "kcal_cont";
-    private static final String KEY_INVERT = "kcal_invert";
     private static final String KEY_RESET = "kcal_reset";
 
     private static final int PERCENT = 100;
 
     private SwitchPreference mEnable;
-    private SwitchPreference mInvert;
     private Preference mReset;
     // Red, green and blue sliders, in that order
     private final SeekBarPreference[] mRgb = new SeekBarPreference[3];
@@ -46,8 +44,6 @@ public class KcalFragment extends PreferenceFragment
 
         mEnable = findPreference(KEY_ENABLE);
         mEnable.setOnPreferenceChangeListener(this);
-        mInvert = findPreference(KEY_INVERT);
-        mInvert.setOnPreferenceChangeListener(this);
 
         mRgb[0] = setUpSlider(KEY_RED, KcalUtils.RGB_MIN, KcalUtils.RGB_MAX);
         mRgb[1] = setUpSlider(KEY_GREEN, KcalUtils.RGB_MIN, KcalUtils.RGB_MAX);
@@ -79,7 +75,6 @@ public class KcalFragment extends PreferenceFragment
     /** Shows the values the properties hold now. */
     private void loadValues() {
         mEnable.setChecked(KcalUtils.isEnabled());
-        mInvert.setChecked(KcalUtils.isInverted());
 
         int[] rgb = KcalUtils.getRgb();
         for (int i = 0; i < mRgb.length; i++) {
@@ -119,9 +114,6 @@ public class KcalFragment extends PreferenceFragment
             }
             updateEnabledState(enabled);
             return true;
-        }
-        if (preference == mInvert) {
-            return KcalUtils.setInverted((Boolean) newValue);
         }
 
         int progress = (Integer) newValue;
@@ -172,7 +164,6 @@ public class KcalFragment extends PreferenceFragment
         mHue.setEnabled(enabled);
         mVal.setEnabled(enabled);
         mCont.setEnabled(enabled);
-        mInvert.setEnabled(enabled);
         mReset.setEnabled(enabled);
     }
 
