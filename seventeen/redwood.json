@@ -1,15 +1,15 @@
 [
   {
-    "datetime": 1797008381,
+    "datetime": 1797192515,
     "files": [
       {
-        "filename": "PixelOS_redwood-17.0-20261211-1659.zip",
+        "filename": "PixelOS_redwood-17.0-20261213-2008.zip",
         "os_patch_level": "2026-12-01",
         "os_sdk_level": 37,
-        "sha256": "81ccebae41c6991d9b086d09cb2e18ee2642bb180ca7c7b7da76d73cc077d9ac",
-        "size": 2830512619,
-        "url": "https://downloads.sourceforge.net/project/builds-by-suvojeet/PixelOS/redwood-6.18/20261211-1659/PixelOS_redwood-17.0-20261211-1659.zip",
-        "ota_property_files": "payload_metadata.bin:4270:188000,payload.bin:4270:2830503848,payload_properties.txt:2830508176:156,apex_info.pb:2021:1448,care_map.pb:3516:707,metadata:69:679,metadata.pb:816:1157                        "
+        "sha256": "d2defd7af91471798a3ce54f739ef33a9959fb67b10f3d56a5574d4fda8c4a7e",
+        "size": 2831608041,
+        "url": "https://downloads.sourceforge.net/project/builds-by-suvojeet/PixelOS/redwood-6.18/20261213-2008/PixelOS_redwood-17.0-20261213-2008.zip",
+        "ota_property_files": "payload_metadata.bin:4526:188052,payload.bin:4526:2831599014,payload_properties.txt:2831603598:156,apex_info.pb:2156:1448,care_map.pb:3651:828,metadata:69:687,metadata.pb:824:1284                        "
       }
     ],
     "type": "ci",
