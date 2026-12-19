@@ -52,11 +52,13 @@ tf=$out/obj/PACKAGING/target_files_intermediates/custom_redwood-target_files.zip
 export BUILD_NUMBER=${BUILD_NUMBER:-$(date -u +%s)}
 [[ $BUILD_NUMBER =~ ^[0-9]+$ ]] || die "BUILD_NUMBER must be a number, not $BUILD_NUMBER"
 
-# ServerHive patches soong at sync to run its own /opt/ninja, unless
-# CUSTOM_NINJA_BIN names another one (unsetting it still picks /opt/ninja).
-# That ninja is older than the one QPR2's soong writes for and stops on the
-# remote_enabled rule variable, so point it at the tree's prebuilt ninja.
-# Unpatched soong ignores the variable.
+# ServerHive patches soong to run its own /opt/ninja unless CUSTOM_NINJA_BIN
+# names another one, and puts the patch back when it is reverted. Its
+# BASH_ENV script also exports CUSTOM_NINJA_BIN=/opt/ninja again in every
+# bash the build starts. That ninja is older than the one QPR2's soong writes
+# for and stops on the remote_enabled rule variable, so drop BASH_ENV and
+# point the variable at the tree's prebuilt ninja. Unpatched soong ignores it.
+unset BASH_ENV
 export CUSTOM_NINJA_BIN=$PWD/prebuilts/build-tools/linux-x86/bin/ninja
 
 source build/envsetup.sh
