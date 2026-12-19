@@ -7,7 +7,7 @@
 #
 # -i runs an installclean first: use it for every build you publish, since an
 # incremental build keeps the old build date. The build type defaults to
-# userdebug. Set RELEASE for another release config (default cp2a).
+# userdebug. Set RELEASE for another release config (default cp4a).
 #
 # The build signs itself with the release keys in vendor/lineage-priv/keys
 # (setup.sh clones them): every APK and APEX, the OTA package and the images
@@ -53,7 +53,7 @@ export BUILD_NUMBER=${BUILD_NUMBER:-$(date -u +%s)}
 [[ $BUILD_NUMBER =~ ^[0-9]+$ ]] || die "BUILD_NUMBER must be a number, not $BUILD_NUMBER"
 
 source build/envsetup.sh
-lunch "custom_redwood-${RELEASE:-cp2a}-$variant"
+lunch "custom_redwood-${RELEASE:-cp4a}-$variant"
 
 cert=$(get_build_var DEFAULT_SYSTEM_DEV_CERTIFICATE)
 [ "$cert" = "$keys/releasekey" ] ||

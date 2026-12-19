@@ -1,11 +1,11 @@
 # redwood PixelOS setup (6.18 kernel)
 
-Scripts to build PixelOS 17 (`seventeen`) for the POCO X5 Pro 5G (redwood)
+Scripts to build PixelOS 17.2 (`seventeen-qpr2`, Android 17 QPR2) for the POCO X5 Pro 5G (redwood)
 with the 6.18 kernel prebuilt.
 
 | Path | Repo |
 | --- | --- |
-| device/xiaomi/redwood | [Suvkernel/device_xiaomi_redwood](https://github.com/Suvkernel/device_xiaomi_redwood) `seventeen` |
+| device/xiaomi/redwood | [Suvkernel/device_xiaomi_redwood](https://github.com/Suvkernel/device_xiaomi_redwood) `seventeen-qpr2` |
 | device/xiaomi/redwood-kernel-6.18 | [Suvkernel/device_xiaomi_redwood-kernel-6.18](https://github.com/Suvkernel/device_xiaomi_redwood-kernel-6.18) `main` |
 | vendor/xiaomi/redwood | [suvojeet-sengupta/vendor_xiaomi_redwood_pixelos](https://github.com/suvojeet-sengupta/vendor_xiaomi_redwood_pixelos) `seventeen` |
 | vendor/xiaomi/redwood-miuicamera | [genie1997/redwood_miuicamera](https://github.com/genie1997/redwood_miuicamera) `seventeen` |
@@ -17,15 +17,15 @@ with the 6.18 kernel prebuilt.
 
 ```bash
 mkdir pixelos && cd pixelos
-repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs
+repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen-qpr2 --git-lfs
 repo sync -c -j8 --force-sync --no-tags
-git clone -b seventeen-setup https://github.com/Suvkernel/device_xiaomi_redwood ~/redwood-pixelos-setup
+git clone -b seventeen-qpr2-setup https://github.com/Suvkernel/device_xiaomi_redwood ~/redwood-pixelos-setup
 ~/redwood-pixelos-setup/setup.sh
 ~/redwood-pixelos-setup/build.sh -i
 ```
 
 `build.sh` takes `user`, `userdebug` (default) or `eng`, and `RELEASE` picks
-another release config (default `cp2a`). Use `-i` for every build you
+another release config (default `cp4a`). Use `-i` for every build you
 publish: an incremental build keeps the old build date.
 
 `build.sh` sets `BUILD_NUMBER` to the build time (Unix seconds) unless you
