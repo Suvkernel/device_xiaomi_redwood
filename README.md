@@ -7,9 +7,9 @@ The Xiaomi Poco X5 Pro 5G/Redmi Note 12 Pro Speed (codenamed _"redwood"_) is a m
 
 It was released in February 2023.
 
-## PixelOS (seventeen) with the 6.18 kernel
+## PixelOS (seventeen-qpr2) with the 6.18 kernel
 
-This branch builds PixelOS 17 (`custom_redwood`) and LineageOS
+This branch builds PixelOS 17.2, on Android 17 QPR2 (`custom_redwood`) and LineageOS
 (`lineage_redwood`) on the 6.18 kernel prebuilt
 ([device_xiaomi_redwood-kernel-6.18](https://github.com/Suvkernel/device_xiaomi_redwood-kernel-6.18)),
 with the vendor blobs from
@@ -18,12 +18,12 @@ Dolby from [hardware_dolby](https://github.com/suvojeet-sengupta/hardware_dolby)
 and the MIUI camera from
 [redwood_miuicamera](https://github.com/genie1997/redwood_miuicamera).
 
-The `seventeen-setup` branch has the local manifest and the scripts:
+The `seventeen-qpr2-setup` branch has the local manifest and the scripts:
 
 ```bash
-repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen --git-lfs
+repo init -u https://github.com/PixelOS-AOSP/android_manifest.git -b seventeen-qpr2 --git-lfs
 repo sync -c -j8 --force-sync --no-tags
-git clone -b seventeen-setup https://github.com/Suvkernel/device_xiaomi_redwood ~/redwood-pixelos-setup
+git clone -b seventeen-qpr2-setup https://github.com/Suvkernel/device_xiaomi_redwood ~/redwood-pixelos-setup
 ~/redwood-pixelos-setup/setup.sh
 ~/redwood-pixelos-setup/build.sh -i
 ```
