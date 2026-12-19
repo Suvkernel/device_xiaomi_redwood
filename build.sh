@@ -52,6 +52,11 @@ tf=$out/obj/PACKAGING/target_files_intermediates/custom_redwood-target_files.zip
 export BUILD_NUMBER=${BUILD_NUMBER:-$(date -u +%s)}
 [[ $BUILD_NUMBER =~ ^[0-9]+$ ]] || die "BUILD_NUMBER must be a number, not $BUILD_NUMBER"
 
+# Some build servers export CUSTOM_NINJA_BIN for their own ninja (ServerHive's
+# /opt/ninja). It is older than the one QPR2's soong writes for and stops on
+# the remote_enabled rule variable, so use the tree's prebuilt ninja.
+unset CUSTOM_NINJA_BIN
+
 source build/envsetup.sh
 lunch "custom_redwood-${RELEASE:-cp4a}-$variant"
 
